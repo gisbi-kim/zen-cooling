@@ -13,6 +13,13 @@ A lightweight GTK4 + Libadwaita desktop app for CPU fan control and live thermal
   - 전원 연결(충전 중): 배터리 충전 전압(`V`), 전류(`A`), 전력(`W`) 및 `USB-PD` 연결 상태 표시
   - 충전 완료/대기/유지 및 저출력 어댑터 방전 상태 구분 표시
   - USB-C UCSI 펌웨어가 어댑터 VBUS 전압·전류를 제공하는 경우 어댑터(`V · A · W`) 정보 자동 추가 표시
+- **Intel RAPL 세부 전력 분해 (1회 권한 설정 후 활성화)**:
+  - `CPU 패키지 (코어 · iGPU)` / `RAM` / `화면·팬 등` 실시간 `W` 분해 표시
+  - 앱 상단의 **`권한 설정`** 버튼 또는 `sudo ./setup-rapl.sh`를 1회 실행하면 `/etc/tmpfiles.d/zen-cooling-rapl.conf`에 읽기 전용(`0444`) 규칙이 등록되어 재부팅 후에도 유지됩니다.
+- **배터리 절전 모드 (원클릭)**:
+  - 내장 디스플레이 **60 Hz ↔ 120 Hz 즉시 전환** (`org.gnome.Mutter.DisplayConfig` D-Bus, 관리자 권한 불필요)
+  - **CPU 터보 부스트 켜기/끄기** (`intel_pstate/no_turbo`, 팬 제어 중에는 추가 인증 없이 즉시 반영)
+  - **배터리 전환 시 60 Hz 자동 전환 / 전원 연결 시 120 Hz 자동 복귀** 옵션 (`~/.config/zen-cooling-auto-hz`)
 - **CPU 팬 제어 모드 (`pkexec` 권한 보조 스크립트 `control.py`)**:
   - 전원 연결 시 설정 온도 이상에서 최대 속도 적용(히스테리시스: `설정 온도 - 7 °C` 이하에서 자동 복귀)
   - 전원 연결 시 항상 최대 속도(충전기 분리 시 자동 복귀)
@@ -47,6 +54,12 @@ python3 app.py
 ```
 
 설치 스크립트는 파일을 `${XDG_DATA_HOME:-$HOME/.local/share}/zen-cooling`에 배치하고 데스크톱 엔트리를 `${XDG_DATA_HOME:-$HOME/.local/share}/applications/local.zen.Cooling.desktop`에 생성합니다.
+
+세부 전력(Intel RAPL `CPU · iGPU · RAM`)을 활성화하려면 앱의 `권한 설정` 버튼을 누르거나 아래 명령을 1회 실행하세요:
+
+```bash
+sudo "${XDG_DATA_HOME:-$HOME/.local/share}/zen-cooling/setup-rapl.sh"
+```
 
 ## 하드웨어 참고 사항 / Hardware Notes
 
