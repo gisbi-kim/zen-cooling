@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#18b8b5"/><stop offset="1" stop-color="#1752a7"/></linearGradient>
+<path id="blade" d="M58 49 Q41 19 69 16 C87 14 102 34 89 36 Q74 37 69 49Z" fill="white"/></defs>
+<rect x="6" y="6" width="116" height="116" rx="30" fill="url(#bg)"/>
+<use href="#blade"/><use href="#blade" transform="rotate(72 64 64)"/><use href="#blade" transform="rotate(144 64 64)"/><use href="#blade" transform="rotate(216 64 64)"/><use href="#blade" transform="rotate(288 64 64)"/><circle cx="64" cy="64" r="11" fill="white"/></svg>

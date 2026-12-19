@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Zen Cooling
+Name[ko]=Zen Cooling 팬 제어
+Keywords=팬;쿨링;충전;ASUS;fan;cooling;
+Exec=/usr/bin/python3 "@INSTALL_DIR@/app.py"
+Icon=@INSTALL_DIR@/fan.svg
+Terminal=false
+Categories=System;Monitor;
