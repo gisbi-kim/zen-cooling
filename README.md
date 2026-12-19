@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="fan.svg" width="96" alt="Zen Cooling">
+</p>
+
 # Zen Cooling
 
 ASUS Zenbook S 16 (`UX5606SA`) 리눅스/우분투 환경을 위한 GTK4 + Libadwaita 기반 CPU 팬 제어 및 실시간 전력·온도 모니터링 앱입니다.

@@ -1,5 +1,134 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
-<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#18b8b5"/><stop offset="1" stop-color="#1752a7"/></linearGradient>
-<path id="blade" d="M58 49 Q41 19 69 16 C87 14 102 34 89 36 Q74 37 69 49Z" fill="white"/></defs>
-<rect x="6" y="6" width="116" height="116" rx="30" fill="url(#bg)"/>
-<use href="#blade"/><use href="#blade" transform="rotate(72 64 64)"/><use href="#blade" transform="rotate(144 64 64)"/><use href="#blade" transform="rotate(216 64 64)"/><use href="#blade" transform="rotate(288 64 64)"/><circle cx="64" cy="64" r="11" fill="white"/></svg>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#141e2b"/>
+      <stop offset="50%" stop-color="#19283a"/>
+      <stop offset="100%" stop-color="#08131e"/>
+    </linearGradient>
+
+    <radialGradient id="iceGlow" cx="50%" cy="50%" r="45%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.28"/>
+      <stop offset="48%" stop-color="#0e7490" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#07121c" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="plate" cx="38%" cy="30%" r="68%">
+      <stop offset="0%" stop-color="#1f3145"/>
+      <stop offset="58%" stop-color="#0f1924"/>
+      <stop offset="100%" stop-color="#080e16"/>
+    </radialGradient>
+
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eef7fc"/>
+      <stop offset="30%" stop-color="#87a1b5"/>
+      <stop offset="68%" stop-color="#354b5e"/>
+      <stop offset="100%" stop-color="#36e5dc"/>
+    </linearGradient>
+
+    <linearGradient id="innerRim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.30"/>
+      <stop offset="52%" stop-color="#8bb1c9" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#5cf2e5" stop-opacity="0.24"/>
+    </linearGradient>
+
+    <linearGradient id="arcGrad1" x1="0.15" y1="0" x2="1" y2="0.85">
+      <stop offset="0%" stop-color="#cffafe" stop-opacity="0.98"/>
+      <stop offset="55%" stop-color="#22d3ee" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#0891b2" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="arcGrad2" x1="0.85" y1="1" x2="0" y2="0.15">
+      <stop offset="0%" stop-color="#ccfbf1" stop-opacity="0.98"/>
+      <stop offset="55%" stop-color="#2dd4bf" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#0f766e" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="bladeFace" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#f8fcff"/>
+      <stop offset="34%" stop-color="#c4d6e4"/>
+      <stop offset="72%" stop-color="#5c768b"/>
+      <stop offset="100%" stop-color="#2a3d4e"/>
+    </linearGradient>
+
+    <linearGradient id="bladeEdge" x1="0.2" y1="1" x2="0.85" y2="0">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.85"/>
+      <stop offset="52%" stop-color="#67e8f9"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+
+    <linearGradient id="hubRing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="45%" stop-color="#8fa3b5"/>
+      <stop offset="100%" stop-color="#2b3a4a"/>
+    </linearGradient>
+
+    <radialGradient id="hubCore" cx="35%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#2a3d52"/>
+      <stop offset="68%" stop-color="#0f1722"/>
+      <stop offset="100%" stop-color="#060b11"/>
+    </radialGradient>
+
+    <radialGradient id="iceDot" cx="38%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ecfeff"/>
+      <stop offset="44%" stop-color="#22e1d5"/>
+      <stop offset="100%" stop-color="#0891b2"/>
+    </radialGradient>
+
+    <clipPath id="tileClip">
+      <rect x="6" y="6" width="116" height="116" rx="26"/>
+    </clipPath>
+
+    <!-- Swept CNC-machined aero turbine blade, tip at r~39.5 inside r=42.5 shroud -->
+    <g id="blade">
+      <path d="M58.5 54 L57.5 44 C57.8 34.5 64 27 77.5 24.5 C71 31.5 68 38.5 70 46 L73.5 53 Z" fill="url(#bladeFace)"/>
+      <!-- Crisp dark machined trailing facet -->
+      <path d="M63.5 53.5 C63.2 44.5 65.5 36.8 73.2 29.2 C69.8 34.8 68.4 40.2 70 46 L73.5 53 Z" fill="#182736" fill-opacity="0.52"/>
+      <!-- Slender razor-sharp ice-cyan cutting edge -->
+      <path d="M57.5 44 C57.8 34.5 64 27 77.5 24.5 C65.2 28.4 60.2 35.8 60.4 46.5 L61 53.8 L58.5 54 Z" fill="url(#bladeEdge)"/>
+    </g>
+  </defs>
+
+  <!-- Anodized obsidian-slate squircle -->
+  <rect x="6" y="6" width="116" height="116" rx="26" fill="url(#bg)"/>
+
+  <!-- Subtle Zenbook geometric facet hairlines -->
+  <g clip-path="url(#tileClip)" stroke="#cce8f7" stroke-opacity="0.09" stroke-width="1" fill="none">
+    <path d="M-8 94 L56 6 L140 52"/>
+    <path d="M18 134 L82 6"/>
+    <path d="M-6 46 L134 114"/>
+    <path d="M122 10 L44 134"/>
+  </g>
+
+  <!-- Ambient cool radial glow & recessed brushed-metal shroud -->
+  <rect x="6" y="6" width="116" height="116" rx="26" fill="url(#iceGlow)"/>
+  <circle cx="64" cy="64" r="46" fill="url(#plate)"/>
+
+  <!-- Spun-metal concentric shroud rings -->
+  <circle cx="64" cy="64" r="46.5" fill="none" stroke="#9ec0d4" stroke-opacity="0.22" stroke-width="1.2"/>
+  <circle cx="64" cy="64" r="42.5" fill="none" stroke="#7aa0b8" stroke-opacity="0.24" stroke-width="1.0"/>
+
+  <!-- Luminous ice-cyan airflow arcs -->
+  <path d="M64 17.5 A46.5 46.5 0 0 1 108.9 52.0" fill="none" stroke="url(#arcGrad1)" stroke-width="2.6" stroke-linecap="butt"/>
+  <path d="M64 110.5 A46.5 46.5 0 0 1 19.1 76.0" fill="none" stroke="url(#arcGrad2)" stroke-width="2.6" stroke-linecap="butt"/>
+
+  <!-- 6-blade razor-sharp metallic turbine -->
+  <g>
+    <use href="#blade"/>
+    <use href="#blade" transform="rotate(60 64 64)"/>
+    <use href="#blade" transform="rotate(120 64 64)"/>
+    <use href="#blade" transform="rotate(180 64 64)"/>
+    <use href="#blade" transform="rotate(240 64 64)"/>
+    <use href="#blade" transform="rotate(300 64 64)"/>
+  </g>
+
+  <!-- Machined center hub -->
+  <circle cx="64" cy="64" r="14.5" fill="#060b11"/>
+  <circle cx="64" cy="64" r="12.5" fill="url(#hubRing)"/>
+  <circle cx="64" cy="64" r="9.6" fill="url(#hubCore)"/>
+  <circle cx="64" cy="64" r="3.9" fill="url(#iceDot)"/>
+  <circle cx="62.7" cy="62.6" r="1.2" fill="#ffffff" fill-opacity="0.92"/>
+
+  <!-- Machined CNC chamfered outer rim -->
+  <rect x="6" y="6" width="116" height="116" rx="26" fill="none" stroke="url(#rim)" stroke-width="2.1"/>
+  <rect x="9" y="9" width="110" height="110" rx="23" fill="none" stroke="url(#innerRim)" stroke-width="0.9"/>
+</svg>
