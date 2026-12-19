@@ -57,6 +57,8 @@ python3 app.py
 
 설치 스크립트는 파일을 `${XDG_DATA_HOME:-$HOME/.local/share}/zen-cooling`에 배치하고 데스크톱 엔트리를 `${XDG_DATA_HOME:-$HOME/.local/share}/applications/local.zen.Cooling.desktop`에 생성합니다.
 
+또한 로그인 시 자동 실행되도록 `${XDG_CONFIG_HOME:-$HOME/.config}/autostart/local.zen.Cooling.desktop`을 함께 등록합니다(자동 실행을 끄려면 해당 파일을 삭제하세요).
+
 세부 전력(Intel RAPL `CPU · iGPU · RAM`)을 활성화하려면 앱의 `권한 설정` 버튼을 누르거나 아래 명령을 1회 실행하세요:
 
 ```bash
