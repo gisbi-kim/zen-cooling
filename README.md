@@ -13,6 +13,8 @@ A lightweight GTK4 + Libadwaita desktop app for CPU fan control and live thermal
   - 전원 연결(충전 중): 배터리 충전 전압(`V`), 전류(`A`), 전력(`W`) 및 `USB-PD` 연결 상태 표시
   - 충전 완료/대기/유지 및 저출력 어댑터 방전 상태 구분 표시
   - USB-C UCSI 펌웨어가 어댑터 VBUS 전압·전류를 제공하는 경우 어댑터(`V · A · W`) 정보 자동 추가 표시
+  - 배터리 잔여 에너지(`Wh`), 현재 최대 충전 가능 용량(`Wh`), 출고 시 설계 용량(`Wh`) 및 배터리 수명(`%`), 충전 사이클/상한(툴팁) 표시
+  - 최근 5초 평균 소비/충전 전력 기준 예상 사용 가능 시간(`x시간 yy분`) 및 완충(또는 충전 상한)까지 남은 시간 표시
 - **Intel RAPL 세부 전력 분해 (1회 권한 설정 후 활성화)**:
   - `CPU 패키지 (코어 · iGPU)` / `RAM` / `화면·팬 등` 실시간 `W` 분해 표시
   - 앱 상단의 **`권한 설정`** 버튼 또는 `sudo ./setup-rapl.sh`를 1회 실행하면 `/etc/tmpfiles.d/zen-cooling-rapl.conf`에 읽기 전용(`0444`) 규칙이 등록되어 재부팅 후에도 유지됩니다.

@@ -55,7 +55,75 @@ def read_battery_power(bat=Path('/sys/class/power_supply/BAT0')):
         power_w=voltage_v*current_a
     if current_a is None and power_w is not None and voltage_v is not None and voltage_v>0:
         current_a=power_w/voltage_v
-    return {'status':status,'capacity':capacity,'w':power_w,'v':voltage_v,'a':current_a}
+    e_now_uwh=read_int(bat/'energy_now')
+    e_full_uwh=read_int(bat/'energy_full')
+    e_design_uwh=read_int(bat/'energy_full_design')
+    ref_v_uv=v_uv if (v_uv and v_uv>0) else read_int(bat/'voltage_min_design')
+    def _to_wh(e_val,charge_name):
+        if e_val is not None and e_val>=0:
+            return e_val/1_000_000
+        if ref_v_uv and ref_v_uv>0:
+            c_val=read_int(bat/charge_name)
+            if c_val is not None and c_val>=0:
+                return (c_val*ref_v_uv)/1_000_000_000_000
+        return None
+    energy_now=_to_wh(e_now_uwh,'charge_now')
+    energy_full=_to_wh(e_full_uwh,'charge_full')
+    energy_design=_to_wh(e_design_uwh,'charge_full_design')
+    health=(energy_full/energy_design*100.0) if (energy_full is not None and energy_design is not None and energy_design>0) else None
+    c_raw=read_int(bat/'cycle_count')
+    cycles=c_raw if (c_raw is not None and c_raw>=0) else None
+    lim_raw=read_int(bat/'charge_control_end_threshold')
+    charge_limit=lim_raw if (lim_raw is not None and 50<=lim_raw<=100) else None
+    return {'status':status,'capacity':capacity,'w':power_w,'v':voltage_v,'a':current_a,'energy_now':energy_now,'energy_full':energy_full,'energy_design':energy_design,'health':health,'cycles':cycles,'charge_limit':charge_limit}
+def format_duration(hours):
+    mins=round(hours*60)
+    if mins<1: return '1분 미만'
+    if mins>=60: return f'{mins//60}시간 {mins%60:02d}분'
+    return f'{mins}분'
+def format_battery_health(is_plugged,bat_info,avg_w=None):
+    status=bat_info.get('status','')
+    e_now=bat_info.get('energy_now')
+    e_full=bat_info.get('energy_full')
+    e_design=bat_info.get('energy_design')
+    health=bat_info.get('health')
+    cycles=bat_info.get('cycles')
+    charge_limit=bat_info.get('charge_limit')
+    if e_now is not None and e_full is not None and e_design is not None and health is not None:
+        cap_line=f'잔여 {e_now:.1f} Wh  /  최대 {e_full:.1f} Wh  (설계 {e_design:.1f} Wh · 수명 {health:.1f}%)'
+    elif e_now is not None and e_full is not None:
+        cap_line=f'잔여 {e_now:.1f} Wh  /  최대 {e_full:.1f} Wh'
+    elif e_now is not None:
+        cap_line=f'잔여 {e_now:.1f} Wh'
+    else:
+        cap_line=None
+    tip_lines=['출고 시 설계 용량 대비 현재 완전 충전 가능 용량과 잔여 에너지입니다.']
+    if cycles is not None:
+        tip_lines.append(f'충전 사이클: {cycles}회')
+    if charge_limit is not None:
+        tip_lines.append(f'충전 상한: {charge_limit}%')
+    cap_tooltip='\n'.join(tip_lines)
+    rate_w=avg_w if (avg_w is not None and avg_w>0) else bat_info.get('w')
+    eta_line=None
+    if not is_plugged or status=='Discharging':
+        if e_now is not None and rate_w is not None and rate_w>=0.3:
+            hrs=e_now/rate_w
+            if hrs<=99.0:
+                eta_line=f'현재 속도로 약 {format_duration(hrs)} 사용 가능'
+        elif e_now is not None:
+            eta_line='사용 가능 시간 계산 중…'
+    elif status=='Charging':
+        if e_now is not None and e_full is not None and rate_w is not None and rate_w>=0.5:
+            target_pct=charge_limit if charge_limit else 100
+            target_wh=e_full*(target_pct/100.0)
+            if target_wh>e_now:
+                hrs=(target_wh-e_now)/rate_w
+                if hrs<=99.0:
+                    target_lbl='완충' if target_pct==100 else f'{target_pct}% 충전'
+                    eta_line=f'현재 속도로 {target_lbl}까지 약 {format_duration(hrs)}'
+            else:
+                eta_line='목표 충전량 도달'
+    return cap_line,eta_line,cap_tooltip
 def format_power_lines(is_plugged,bat_info,pd_info):
     status=bat_info.get('status','')
     capacity=bat_info.get('capacity','—')
@@ -293,13 +361,17 @@ class Cool(Adw.Application):
     last_plugged=None
     tick_count=0
     disp_info=None
+    power_hist=None
+    power_hist_key=None
     def do_activate(self):
         if self.get_active_window():
             self.get_active_window().present()
             return
         self.rapl=RaplMonitor()
+        self.power_hist=[]
+        self.power_hist_key=None
         css=Gtk.CssProvider()
-        css.load_from_data(b'.hero {background:linear-gradient(120deg,#103458,#076b75);color:white;border-radius:20px;padding:15px 10px;} .power-meta {background:rgba(255,255,255,0.12);border-radius:12px;padding:6px 12px;font-size:10.5pt;font-weight:600;margin:0 6px;font-feature-settings:"tnum";} .rapl-line {font-size:9.5pt;opacity:0.9;font-feature-settings:"tnum";} .rapl-btn {padding:2px 10px;min-height:24px;font-size:9pt;} .value {font-size:22pt;font-weight:800;} .small {font-size:10pt;opacity:0.85;} .mode {padding:10px;} .ok {color:@accent_color;font-weight:bold;}')
+        css.load_from_data(b'.hero {background:linear-gradient(120deg,#103458,#076b75);color:white;border-radius:20px;padding:15px 10px;} .power-meta {background:rgba(255,255,255,0.12);border-radius:12px;padding:6px 12px;font-size:10.5pt;font-weight:600;margin:0 6px;font-feature-settings:"tnum";} .bat-meta {font-size:9.5pt;opacity:0.92;font-feature-settings:"tnum";} .bat-eta {font-size:10pt;font-weight:700;color:#9ef5ea;font-feature-settings:"tnum";} .rapl-line {font-size:9.5pt;opacity:0.9;font-feature-settings:"tnum";} .rapl-btn {padding:2px 10px;min-height:24px;font-size:9pt;} .value {font-size:22pt;font-weight:800;} .small {font-size:10pt;opacity:0.85;} .mode {padding:10px;} .ok {color:@accent_color;font-weight:bold;}')
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(),css,600)
         w=Adw.ApplicationWindow(application=self,title='Zen Cooling',default_width=520)
         w.connect('close-request',self.close)
@@ -317,6 +389,13 @@ class Cool(Adw.Application):
         hero.append(self.power)
         self.power_detail=label('—','power-meta')
         hero.append(self.power_detail)
+        self.bat_box=Gtk.Box(orientation=1,spacing=2)
+        self.bat_cap=label('','bat-meta')
+        self.bat_eta=label('','bat-eta')
+        self.bat_box.append(self.bat_cap)
+        self.bat_box.append(self.bat_eta)
+        self.bat_box.set_visible(False)
+        hero.append(self.bat_box)
         self.rapl_row=Gtk.Box(spacing=8,halign=Gtk.Align.CENTER)
         self.rapl_label=label('','rapl-line')
         self.rapl_btn=Gtk.Button(label='권한 설정',css_classes=['rapl-btn'])
@@ -525,6 +604,22 @@ class Cool(Adw.Application):
             self.power.set_text(headline)
             self.power_detail.set_text(detail)
             self.power_detail.set_tooltip_text(tip)
+            hist_key=(is_plugged,bat_info.get('status',''))
+            if hist_key!=self.power_hist_key:
+                self.power_hist=[]
+                self.power_hist_key=hist_key
+            if bat_w is not None and bat_w>=0.3:
+                self.power_hist.append(bat_w)
+                if len(self.power_hist)>5:
+                    self.power_hist=self.power_hist[-5:]
+            avg_w=(sum(self.power_hist)/len(self.power_hist)) if self.power_hist else None
+            cap_line,eta_line,cap_tip=format_battery_health(is_plugged,bat_info,avg_w)
+            self.bat_cap.set_text(cap_line or '')
+            self.bat_cap.set_visible(cap_line is not None)
+            self.bat_cap.set_tooltip_text(cap_tip)
+            self.bat_eta.set_text(eta_line or '')
+            self.bat_eta.set_visible(eta_line is not None)
+            self.bat_box.set_visible(bool(cap_line or eta_line))
             rapl_text,show_rapl_btn=format_rapl_line(self.rapl.sample(),is_plugged,bat_w)
             self.rapl_row.set_visible(rapl_text is not None)
             if rapl_text is not None:
@@ -534,6 +629,7 @@ class Cool(Adw.Application):
         except (OSError,StopIteration):
             self.power.set_text('센서 연결 확인 필요')
             self.power_detail.set_text('—')
+            self.bat_box.set_visible(False)
             self.rapl_row.set_visible(False)
         if is_plugged is not None:
             if self.last_plugged is not None and is_plugged!=self.last_plugged and self.auto_eco.get_active():
